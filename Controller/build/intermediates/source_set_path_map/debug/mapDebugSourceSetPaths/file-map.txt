@@ -1,0 +1,7 @@
+com.mehedi.controller.Controller-pngs-0 /data/data/com.termux/files/home/Mehedi-Remote-Control-Source/Controller/build/generated/res/pngs/debug
+com.mehedi.controller.Controller-resValues-1 /data/data/com.termux/files/home/Mehedi-Remote-Control-Source/Controller/build/generated/res/resValues/debug
+com.mehedi.controller.Controller-packageDebugResources-2 /data/data/com.termux/files/home/Mehedi-Remote-Control-Source/Controller/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.mehedi.controller.Controller-packageDebugResources-3 /data/data/com.termux/files/home/Mehedi-Remote-Control-Source/Controller/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.mehedi.controller.Controller-debug-4 /data/data/com.termux/files/home/Mehedi-Remote-Control-Source/Controller/build/intermediates/merged_res/debug/mergeDebugResources
+com.mehedi.controller.Controller-debug-5 /data/data/com.termux/files/home/Mehedi-Remote-Control-Source/Controller/src/debug/res
+com.mehedi.controller.Controller-main-6 /data/data/com.termux/files/home/Mehedi-Remote-Control-Source/Controller/src/main/res
