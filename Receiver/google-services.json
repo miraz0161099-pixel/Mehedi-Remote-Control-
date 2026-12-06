@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "45448230213",
+    "firebase_url": "https://appn-ceb1c-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "appn-ceb1c",
+    "storage_bucket": "appn-ceb1c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:45448230213:android:c885cb632fa37fdaed3a2c",
+        "android_client_info": {
+          "package_name": "com.mehedi.controller"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCzVeCwan2xpwLEYJnhxQT4985zpbHu-ro"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:45448230213:android:cecd51443c11fd73ed3a2c",
+        "android_client_info": {
+          "package_name": "com.mehedi.receiver"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCzVeCwan2xpwLEYJnhxQT4985zpbHu-ro"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

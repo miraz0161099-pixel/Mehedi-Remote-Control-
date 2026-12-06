@@ -4,63 +4,96 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.Gravity;
-import android.widget.*;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 public class MainActivity extends Activity {
-    private final int blue = Color.rgb(20, 92, 190);
 
-    @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(28, 36, 28, 28);
-        root.setBackgroundColor(Color.rgb(239, 246, 255));
+    private TextView status;
+    private TextView roomText;
+    private Button createButton;
+    private VideoViewer videoViewer;
+
+    private int blue = Color.rgb(20, 92, 190);
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setGravity(Gravity.CENTER);
+        layout.setPadding(24, 24, 24, 24);
 
         TextView title = new TextView(this);
         title.setText("Mehedi Controller");
-        title.setTextSize(27);
+        title.setTextSize(26);
         title.setTextColor(blue);
-        title.setGravity(Gravity.CENTER);
-        title.setPadding(0, 12, 0, 24);
-        root.addView(title);
 
-        TextView info = new TextView(this);
-        info.setText("Receiver-এর দেওয়া সেশন কোড লিখুন");
-        info.setTextSize(17);
-        info.setTextColor(Color.DKGRAY);
-        root.addView(info);
+        status = new TextView(this);
+        status.setText("Firebase connecting...");
+        status.setTextSize(17);
 
-        EditText code = new EditText(this);
-        code.setSingleLine(true);
-        code.setHint("Session code");
-        code.setTextSize(18);
-        root.addView(code);
+        roomText = new TextView(this);
+        roomText.setText("Room ID: Not created");
+        roomText.setTextSize(20);
+        roomText.setPadding(0, 20, 0, 20);
 
-        Button connect = new Button(this);
-        connect.setText("Connect");
-        connect.setBackgroundTintList(android.content.res.ColorStateList.valueOf(blue));
-        connect.setTextColor(Color.WHITE);
-        root.addView(connect);
+        createButton = new Button(this);
+        createButton.setText("Create Room");
+        createButton.setEnabled(false);
 
-        TextView status = new TextView(this);
-        status.setText("Status: Not connected");
-        status.setTextSize(16);
-        status.setPadding(0, 24, 0, 8);
-        status.setTextColor(blue);
-        root.addView(status);
+        createButton.setOnClickListener(v -> {
+            createButton.setEnabled(false);
+            status.setText("Creating room...");
 
-        TextView note = new TextView(this);
-        note.setText("প্রাথমিক UI prototype। নিরাপদ সংযোগ ও লাইভ স্ক্রিন দেখার ফিচার এখনো যুক্ত হয়নি।");
-        note.setTextSize(14);
-        note.setTextColor(Color.DKGRAY);
-        note.setPadding(0, 18, 0, 0);
-        root.addView(note);
+            RoomManager.createRoom((success, roomId, message) -> {
+                runOnUiThread(() -> {
+                    createButton.setEnabled(true);
 
-        connect.setOnClickListener(v -> status.setText(
-            code.getText().toString().trim().isEmpty()
-                ? "Status: আগে session code লিখুন"
-                : "Status: Demo only — network streaming not configured"
-        ));
-        setContentView(root);
+                    if (success) {
+                        roomText.setText("Room ID: " + roomId);
+                        status.setText("Room created successfully");
+                    } else {
+                        status.setText("Error: " + message);
+                    }
+                });
+            });
+        });
+
+        videoViewer = new VideoViewer(this);
+
+        layout.addView(title);
+        layout.addView(status);
+        layout.addView(roomText);
+        layout.addView(createButton);
+
+        layout.addView(videoViewer.getView(),
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        0, 1
+                ));
+
+        setContentView(layout);
+
+        FirebaseLogin.signIn((success, message) -> {
+            runOnUiThread(() -> {
+                if (success) {
+                    status.setText("Firebase Connected");
+                    createButton.setEnabled(true);
+                } else {
+                    status.setText("Login failed: " + message);
+                }
+            });
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (videoViewer != null) {
+            videoViewer.release();
+        }
+        super.onDestroy();
     }
 }

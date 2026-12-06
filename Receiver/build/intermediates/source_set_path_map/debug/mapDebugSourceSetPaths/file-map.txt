@@ -1,7 +1,0 @@
-com.mehedi.receiver.Receiver-pngs-0 /data/data/com.termux/files/home/Mehedi-Remote-Control-Source/Receiver/build/generated/res/pngs/debug
-com.mehedi.receiver.Receiver-resValues-1 /data/data/com.termux/files/home/Mehedi-Remote-Control-Source/Receiver/build/generated/res/resValues/debug
-com.mehedi.receiver.Receiver-packageDebugResources-2 /data/data/com.termux/files/home/Mehedi-Remote-Control-Source/Receiver/build/intermediates/incremental/debug/packageDebugResources/merged.dir
-com.mehedi.receiver.Receiver-packageDebugResources-3 /data/data/com.termux/files/home/Mehedi-Remote-Control-Source/Receiver/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
-com.mehedi.receiver.Receiver-debug-4 /data/data/com.termux/files/home/Mehedi-Remote-Control-Source/Receiver/build/intermediates/merged_res/debug/mergeDebugResources
-com.mehedi.receiver.Receiver-debug-5 /data/data/com.termux/files/home/Mehedi-Remote-Control-Source/Receiver/src/debug/res
-com.mehedi.receiver.Receiver-main-6 /data/data/com.termux/files/home/Mehedi-Remote-Control-Source/Receiver/src/main/res

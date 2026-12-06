@@ -1,58 +1,105 @@
 package com.mehedi.receiver;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.content.Context;
+import android.media.projection.MediaProjectionManager;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.Gravity;
 import android.widget.*;
 
 public class MainActivity extends Activity {
-    private final int blue = Color.rgb(20, 92, 190);
 
-    @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(28, 36, 28, 28);
-        root.setBackgroundColor(Color.rgb(239, 246, 255));
+    private TextView status;
+    private MediaProjectionManager manager;
+    private static final int REQUEST_CAPTURE = 1001;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        manager = (MediaProjectionManager)
+            getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(28, 36, 28, 28);
+        layout.setBackgroundColor(Color.rgb(239, 246, 255));
 
         TextView title = new TextView(this);
         title.setText("Mehedi Receiver");
         title.setTextSize(27);
-        title.setTextColor(blue);
+        title.setTextColor(Color.rgb(20, 92, 190));
         title.setGravity(Gravity.CENTER);
-        title.setPadding(0, 12, 0, 24);
-        root.addView(title);
+        layout.addView(title);
 
-        TextView desc = new TextView(this);
-        desc.setText("আপনার স্ক্রিন শেয়ার করার আগে সেশনটি যাচাই করুন। আপনি চাইলে যেকোনো সময় বন্ধ করতে পারবেন।");
-        desc.setTextSize(16);
-        desc.setTextColor(Color.DKGRAY);
-        root.addView(desc);
-
-        TextView session = new TextView(this);
-        session.setText("Demo session code: MHD-4821");
-        session.setTextSize(20);
-        session.setTextColor(blue);
-        session.setPadding(0, 24, 0, 24);
-        root.addView(session);
+        TextView info = new TextView(this);
+        info.setText("স্ক্রিন শেয়ার করতে আপনার অনুমতি প্রয়োজন।");
+        info.setTextSize(16);
+        layout.addView(info);
 
         Button start = new Button(this);
-        start.setText("Start sharing (demo)");
-        start.setBackgroundTintList(android.content.res.ColorStateList.valueOf(blue));
-        start.setTextColor(Color.WHITE);
-        root.addView(start);
+        start.setText("Start Screen Capture");
+        layout.addView(start);
 
-        TextView status = new TextView(this);
-        status.setText("Status: Sharing is off");
+        Button stop = new Button(this);
+        stop.setText("Stop Sharing");
+        layout.addView(stop);
+
+        status = new TextView(this);
+        status.setText("Status: Sharing off");
         status.setTextSize(16);
-        status.setTextColor(blue);
-        status.setPadding(0, 24, 0, 0);
-        root.addView(status);
+        layout.addView(status);
 
-        start.setOnClickListener(v -> status.setText(
-            "Demo only: no screen capture or network sharing is active."
-        ));
-        setContentView(root);
+        start.setOnClickListener(v -> {
+            startActivityForResult(
+                manager.createScreenCaptureIntent(),
+                REQUEST_CAPTURE
+            );
+        });
+
+        stop.setOnClickListener(v -> {
+            stopService(new Intent(this, ScreenCaptureService.class));
+            status.setText("Status: Sharing stopped");
+        });
+
+        setContentView(layout);
+
+        FirebaseLogin.signIn((success, message) -> {
+            runOnUiThread(() -> {
+                status.setText(success
+                    ? "Firebase Connected"
+                    : "Firebase Login Failed: " + message);
+            });
+        });
+
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode,
+            int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == REQUEST_CAPTURE) {
+            if (resultCode == RESULT_OK && data != null) {
+                Intent service = new Intent(
+                    this, ScreenCaptureService.class
+                );
+                service.putExtra(
+                    ScreenCaptureService.EXTRA_RESULT_CODE,
+                    resultCode
+                );
+                service.putExtra(
+                    ScreenCaptureService.EXTRA_RESULT_DATA,
+                    data
+                );
+
+                startForegroundService(service);
+                status.setText("Status: Screen capture active");
+            } else {
+                status.setText("Permission denied. Sharing off.");
+            }
+        }
     }
 }
