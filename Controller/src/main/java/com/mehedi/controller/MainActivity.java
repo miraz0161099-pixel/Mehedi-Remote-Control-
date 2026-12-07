@@ -7,11 +7,14 @@ import android.view.Gravity;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import com.google.firebase.database.ValueEventListener;
 
 public class MainActivity extends Activity {
 
     private TextView status;
     private TextView roomText;
+    private TextView receiverList;
+    private ValueEventListener receiverListener;
     private Button createButton;
     private VideoViewer videoViewer;
 
@@ -39,6 +42,10 @@ public class MainActivity extends Activity {
         roomText.setText("Room ID: Not created");
         roomText.setTextSize(20);
         roomText.setPadding(0, 20, 0, 20);
+        receiverList = new TextView(this);
+        receiverList.setText("Online Receivers: Loading...");
+        receiverList.setTextSize(16);
+
 
         createButton = new Button(this);
         createButton.setText("Create Room");
@@ -67,6 +74,7 @@ public class MainActivity extends Activity {
         layout.addView(title);
         layout.addView(status);
         layout.addView(roomText);
+        layout.addView(receiverList);
         layout.addView(createButton);
 
         layout.addView(videoViewer.getView(),
@@ -82,6 +90,8 @@ public class MainActivity extends Activity {
                 if (success) {
                     status.setText("Firebase Connected");
                     createButton.setEnabled(true);
+                    receiverListener = ReceiverDirectory.listen(text ->
+                            runOnUiThread(() -> receiverList.setText(text)));
                 } else {
                     status.setText("Login failed: " + message);
                 }
@@ -91,6 +101,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        ReceiverDirectory.stop(receiverListener);
         if (videoViewer != null) {
             videoViewer.release();
         }
