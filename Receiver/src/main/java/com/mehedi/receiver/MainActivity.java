@@ -68,9 +68,12 @@ public class MainActivity extends Activity {
 
         FirebaseLogin.signIn((success, message) -> {
             runOnUiThread(() -> {
-                status.setText(success
-                    ? "Firebase Connected"
-                    : "Firebase Login Failed: " + message);
+                if (success) {
+                    status.setText("Firebase Connected - Online");
+                    ReceiverPresence.start();
+                } else {
+                    status.setText("Firebase Login Failed: " + message);
+                }
             });
         });
 
