@@ -14,6 +14,7 @@ public class MainActivity extends Activity {
     private TextView status;
     private TextView roomText;
     private TextView receiverList;
+    private LinearLayout receiverButtons;
     private ValueEventListener receiverListener;
     private Button createButton;
     private VideoViewer videoViewer;
@@ -46,6 +47,8 @@ public class MainActivity extends Activity {
         receiverList.setText("Online Receivers: Loading...");
         receiverList.setTextSize(16);
 
+        receiverButtons = new LinearLayout(this);
+        receiverButtons.setOrientation(LinearLayout.VERTICAL);
 
         createButton = new Button(this);
         createButton.setText("Create Room");
@@ -75,6 +78,7 @@ public class MainActivity extends Activity {
         layout.addView(status);
         layout.addView(roomText);
         layout.addView(receiverList);
+        layout.addView(receiverButtons);
         layout.addView(createButton);
 
         layout.addView(videoViewer.getView(),
@@ -90,8 +94,55 @@ public class MainActivity extends Activity {
                 if (success) {
                     status.setText("Firebase Connected");
                     createButton.setEnabled(true);
-                    receiverListener = ReceiverDirectory.listen(text ->
-                            runOnUiThread(() -> receiverList.setText(text)));
+                    receiverListener = ReceiverDirectory.listenDevices(
+                        new ReceiverDirectory.DeviceCallback() {
+                            @Override
+                            public void onStart() {
+                                runOnUiThread(() -> receiverButtons.removeAllViews());
+                            }
+
+                            @Override
+                            public void onDevice(String uid, String name) {
+                                runOnUiThread(() -> {
+                                    Button connect = new Button(MainActivity.this);
+                                    connect.setText(name + " - Connect");
+                                    receiverButtons.addView(connect);
+
+                                    connect.setOnClickListener(v -> {
+                                        connect.setEnabled(false);
+                                        status.setText("Sending connection request...");
+
+                                        ConnectionManager.sendRequest(uid,
+                                            (ok, requestId, message) -> runOnUiThread(() -> {
+                                                if (ok) {
+                                                    status.setText(
+                                                        "Request sent. Waiting for Receiver approval."
+                                                    );
+                                                } else {
+                                                    connect.setEnabled(true);
+                                                    status.setText("Request failed: " + message);
+                                                }
+                                            })
+                                        );
+                                    });
+                                });
+                            }
+
+                            @Override
+                            public void onEmpty() {
+                                runOnUiThread(() ->
+                                    receiverList.setText("Online Receivers: None")
+                                );
+                            }
+
+                            @Override
+                            public void onError(String error) {
+                                runOnUiThread(() ->
+                                    status.setText("Receiver list error: " + error)
+                                );
+                            }
+                        }
+                    );
                 } else {
                     status.setText("Login failed: " + message);
                 }

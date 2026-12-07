@@ -11,6 +11,50 @@ public final class ReceiverDirectory {
 
     private ReceiverDirectory() {}
 
+    public interface DeviceCallback {
+        void onStart();
+        void onDevice(String uid, String name);
+        void onEmpty();
+        void onError(String message);
+    }
+
+    public static ValueEventListener listenDevices(DeviceCallback callback) {
+        DatabaseReference ref = FirebaseDatabase.getInstance()
+                .getReference("receivers");
+
+        ValueEventListener listener = new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot snapshot) {
+                callback.onStart();
+                boolean found = false;
+
+                for (DataSnapshot item : snapshot.getChildren()) {
+                    Boolean online = item.child("online").getValue(Boolean.class);
+                    if (!Boolean.TRUE.equals(online)) continue;
+
+                    String uid = item.getKey();
+                    String name = item.child("deviceName").getValue(String.class);
+
+                    if (uid == null) continue;
+                    if (name == null) name = "Android Device";
+
+                    found = true;
+                    callback.onDevice(uid, name);
+                }
+
+                if (!found) callback.onEmpty();
+            }
+
+            @Override
+            public void onCancelled(DatabaseError error) {
+                callback.onError(error.getMessage());
+            }
+        };
+
+        ref.addValueEventListener(listener);
+        return listener;
+    }
+
     public static ValueEventListener listen(Callback callback) {
         DatabaseReference ref = FirebaseDatabase.getInstance()
                 .getReference("receivers");
